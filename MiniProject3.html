@@ -273,25 +273,22 @@
             renderSeats();
             updateTotal();
         }
-let currentMovieIndex = 0;
-function switchMovie() {
-    currentMovieIndex = parseInt(document.getElementById("movie-select").value);
-    updateTotal(); 
-}
+        let currentMovieIndex = 0;
+        function switchMovie() {
+            currentMovieIndex = parseInt(document.getElementById("movie-select").value);
+            updateTotal();
+        }
         function getSeatPrice(type) {
-
-    const BASE_PRICE = movies[currentMovieIndex].basePrice; 
-
-    switch (type) {
-        case 2:  
-            return BASE_PRICE * 1.5;
-        case 3:  
-            return BASE_PRICE * 1.0; 
-        default: 
-            return BASE_PRICE;       
-    }
-}
-
+            const BASE_PRICE = movies[currentMovieIndex].basePrice;
+            switch (type) {
+                case 2:
+                    return BASE_PRICE * 1.5;
+                case 3:
+                    return BASE_PRICE * 1.0;
+                default:
+                    return BASE_PRICE;
+            }
+        }
         function getSeatBadge(type) {
             if (type === 2) return '<span class="badge badge-vip">VIP</span>';
             if (type === 3) return '<span class="badge badge-couple">ĐÔI</span>';
@@ -450,17 +447,21 @@ function switchMovie() {
         }
         function calculateReferralPoints(memberId, depth = 1) {
             const member = membersNetwork[memberId];
-            if (!member || member.referrals.length === 0) {
+            if (!member || !member.referrals || member.referrals.length === 0) {
                 return 0;
             }
-            let currentLevelPoints = 0;
-            if (depth === 1) currentLevelPoints = member.referrals.length * 10;
-            else if (depth === 2) currentLevelPoints = member.referrals.length * 5;
-            else currentLevelPoints = member.referrals.length * 2;
+            let pointsPerPerson = 0;
+            if (depth === 1) {
+                pointsPerPerson = 10;
+            } else if (depth === 2) {
+                pointsPerPerson = 5;
+            } else {
+                pointsPerPerson = 2;
+            }
+            let currentLevelPoints = member.referrals.length * pointsPerPerson;
             let subNetworkPoints = member.referrals.reduce((sum, subId) => {
                 return sum + calculateReferralPoints(subId, depth + 1);
             }, 0);
-
             return currentLevelPoints + subNetworkPoints;
         }
         function checkReferralPoints() {
